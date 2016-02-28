@@ -3,7 +3,6 @@
  - ### create simple routing composer package
     * map requests like `HTTPMETHOD /foo/bar[/]?a0=x0&...&an=xn` to `FooController::httpmethodBar(x0, ..., xn)`
     * validate requests
-    * normalize valid URI
     * make composer package
     * start change log
     * make 100% unit test coverage
