@@ -1,6 +1,6 @@
 ## v0.1
 
- - ### create simple routing composer package
+ - ### [DONE] create simple routing composer package
     * map requests like `HTTPMETHOD /foo/bar[/]?a0=x0&...&an=xn` to `FooController::httpmethodBar(x0, ..., xn)`
     * validate requests
     * make composer package
