@@ -7,7 +7,7 @@
     * start change log
     * make 100% unit test coverage
 
- - ### automate local quality assurance
+ - ### [DONE] automate local quality assurance
     * **phing**: automate PSR2-compatibility checking, syntax checking, and test running
     * **phpcs**: check src/ code PSR2-compatibility
     * **php -l**: check syntax
