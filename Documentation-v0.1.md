@@ -7,11 +7,9 @@
 Use this in your bootstrap:
 
 ```
-require_once 'vendor/alexash-php/traveler/bootstrap/bootstrap.php'
-
 // Namespace of your controllers
 $namespace = 'Controllers\\Namespace';
-$router = getTravelerDiContainer($namespace)->get('Traveler\\Router');
+$router = \Traveler\Bootstrap\bootstrap($namespace)->get('Traveler\\Router');
 ```
 
 And this, when you ready to routing:
