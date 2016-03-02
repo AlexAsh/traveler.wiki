@@ -12,7 +12,7 @@
     * **phpcs**: check src/ code PSR2-compatibility
     * **php -l**: check syntax
 
- - ### use remote qa tools
+ - ### [DONE] use remote qa tools
     * **travis-ci**: check project against multiple php versions
     * **codeclimate**, **sensiolabs insight**: measure project quality
 
