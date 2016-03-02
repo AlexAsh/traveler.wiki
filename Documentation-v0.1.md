@@ -94,7 +94,7 @@ $params = $invoker->getParams();
 
 $result = $invoker();
 
-$object $invoker->getControllerObject();
+$object = $invoker->getControllerObject();
 // instanse of Controllers\Example\FooController
 ```
 
