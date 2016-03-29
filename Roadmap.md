@@ -1,4 +1,4 @@
-## v0.1
+## [DONE] v0.1.0
 
  - ### [DONE] create simple routing composer package
     * map requests like `HTTPMETHOD /foo/bar[/]?a0=x0&...&an=xn` to `FooController::httpmethodBar(x0, ..., xn)`
@@ -16,7 +16,7 @@
     * **travis-ci**: check project against multiple php versions
     * **codeclimate**, **sensiolabs insight**: measure project quality
 
- - ### fully qualified controller class name routing
+ - ### [DONE] fully qualified controller class name routing
     * map uri path segments to namespaces
     * look for controller across multiple namespaces
     * map uri path segments to packages and subpackages
