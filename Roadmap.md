@@ -1,4 +1,18 @@
-## [DONE] v0.1.0
+## Future releases (unstructured, brief)
+
+ - exclude namespaces, class, methods from routing
+ - i18n
+ - virtual routes
+ - controller params type hinting
+ - generated route map
+ - move from autowiring to constructor descriptions
+ - file hierarchy based routing
+ - move from configuration functions to configuration files
+ - route prefixes
+ - resource controllers routing
+ - manual routes definition
+
+## [DONE] v0.1
 
  - ### [DONE] create simple routing composer package
     * map requests like `HTTPMETHOD /foo/bar[/]?a0=x0&...&an=xn` to `FooController::httpmethodBar(x0, ..., xn)`
