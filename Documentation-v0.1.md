@@ -1,6 +1,8 @@
 ## Installation
 
-`composer require alexash-php/traveler`
+You need [composer](https://getcomposer.org/) to install library:
+
+`composer require alexash-php/traveler:^0.1`
 
 ## Getting started
 
@@ -8,11 +10,12 @@ Use this in your bootstrap:
 
 ```
 // Namespace of your controllers
-$namespace = 'Controllers\\Namespace';
-$router = \Traveler\Bootstrap\bootstrap($namespace)->get('Traveler\\Router');
+$namespace     = 'Controllers\\Space';
+$configuration = \Traveler\Bootstrap\configure($namespace);
+$router        = \Traveler\Bootstrap\bootstrap($configuration)->get('Traveler\\Router');
 ```
 
-And this, when you ready to routing:
+And this, when you ready for routing (**basic routing**):
 ```
 use Zend\Diactoros\Uri;
 
@@ -24,7 +27,7 @@ $uri = new Uri('http://example.com/foo/bar/?a=baz&b=qux');
 // Get Controller invoker
 $invoker = $router->route($uri, $httpMethod);
 
-// Invoke controller Controllers\Example\FooController::getBar('baz', 'qux')
+// Invoke controller Controllers\Space\FooController::getBar('baz', 'qux')
 // and obtain result
 $result = $invoker();
 ```
@@ -44,62 +47,142 @@ INVALIDMETHOD /foo/bar/?a=baz&b=qux -> throws DomainException
 Default supported http methods are:
 `'GET', 'HEAD', 'POST', 'PATCH', 'PUT', 'DELETE', 'LINK', 'UNLINK', 'OPTIONS'`
 
+## Advanced usage
 
-## Tweaking
+You can use uri path to choose controller namespace (**namespaced routing**):
 
- - For tweaking DI container look at `bootstrap/bootstrap.php`
-
- - You can also construct router yourself:
 ```
-use Traveler\Router;
-use Traveler\Parsers\UriParser;
-use Traveler\Guessers\ControllerGuesser;
-use Traveler\Validators\UriValidator;
-use Traveler\Invokers\ControllerInvoker;
- 
-$controllerNamespace = 'Example\\Namespace';
-$controllerInvoker = new ControllerInvoker();
-$controllerGuesser = new ControllerGuesser($controllerNamespace, $controllerInvoker);
+$httpMethod = 'GET';
+$uri = new Uri('http://example.com/subspace/foo/bar/?a=baz&b=qux');
 
-$validator = new UriValidator();
-$uriParser = new UriParser($validator);
+$invoker = $router->route($uri, $httpMethod);
 
-$this->router = new Router($uriParser, $controllerGuesser);
-```
-
- - You can change supported http methods, default controller class, and default action:
-```
-$controllerGuesser->setDefaultMethodSegment('earth');
-// GET /foo/?a=baz&b=qux -> Controllers\Example\FooController::getEarth('baz', 'qux')
-
-$controllerGuesser->setDefaultClassSegment('sun');
-// GET /?a=baz&b=qux -> Controllers\Example\SunController::getEarth('baz', 'qux')
-
-$controllerGuesser->setSupportedHttpMethods(['MILKYWAY', 'QUASAR']);
-// MILKYWAY /foo/bar/?a=baz&b=qux -> Controllers\Example\FooController::milkywayBar('baz', 'qux')
-// QUASAR /foo/bar/?a=baz&b=qux -> Controllers\Example\FooController::quasarBar('baz', 'qux')
-// GET /foo/bar/?a=baz&b=qux -> throws DomainException
-```
-
- - You can get controller class, action, and params. After invoking, controller object also avaiable:
-```
-$class = $invoker->getClass();
-// Controllers\Example\FooController
-
-$method = $invoker->getMethod();
-// getBar
-
-$params = $invoker->getParams();
-// ['a' => 'baz', 'b' => 'qux']
-
+// Invoke controller Controllers\Space\Subspace\FooController::getBar('baz', 'qux')
+// and obtain result
 $result = $invoker();
-
-$object = $invoker->getControllerObject();
-// instanse of Controllers\Example\FooController
 ```
 
- - Also you can create your own implementation of the particular module and use this library with it - just implement a corresponding interface:
-    * Traveler\Guessers\ControllerGuesserInterface
-    * Traveler\Invokers\ControllerInvokerInterface
-    * Traveler\Parsers\UriParserInterface
-    * Traveler\Validators\UriValidatorInterface
+```
+$httpMethod = 'GET';
+$uri = new Uri('http://example.com/hyperspace/lightspeed/foo/bar/?a=baz&b=qux');
+
+$invoker = $router->route($uri, $httpMethod);
+
+// Invoke controller Controllers\Space\Hyperspace\Lightspeed\FooController::getBar('baz', 'qux')
+// and obtain result
+$result = $invoker();
+```
+
+You can also make use of multiword uri path segments (**composite routing**):
+
+```
+// In your bootstrap
+$namespace     = 'Controllers\\Space';
+$configuration = \Traveler\Bootstrap\configureComposite($namespace)
+$router        = \Traveler\Bootstrap\bootstrap($configuration)->get('Traveler\\Router');
+
+// ...
+
+// Ready for routing
+$httpMethod = 'GET';
+$uri = new Uri('http://example.com/hyper-space/foo-bar/baz-qux/?a=earth&b=moon');
+
+$invoker = $router->route($uri, $httpMethod);
+
+// Invoke controller Controllers\Space\HyperSpace\FooBarController::getBazQux('earth', 'moon')
+// and obtain result
+$result = $invoker();
+```
+
+For projects organized as a hierarchy of packages (**hierarchical routing**):
+
+```
+// In your bootstrap
+
+// Namespace for root packages
+$namespace        = 'Root\\Space';
+// Namespace offset between package and subpackages
+subpackageOffset  = 'Subpackages';
+// Namespace offset between package and controllers
+$controllerOffset = 'Controllers';
+
+$configuration    = \Traveler\Bootstrap\configureHierarchical(
+    $namespace,
+    $subpackageOffset,
+    $controllerOffset
+);
+$router           = \Traveler\Bootstrap\bootstrap($configuration)->get('Traveler\\Router');
+
+// ...
+
+// Ready for routing
+$httpMethod = 'GET';
+$uri = new Uri('http://example.com/weather/cloud-heavy/example/action/?a=foo&b=bar');
+
+$invoker = $router->route($uri, $httpMethod);
+
+// Invoke controller
+// Root\Space\Weather\Subpackages\CloudHeavy\Controllers\ExampleController::getAction('foo', 'bar')
+// and obtain result
+$result = $invoker();
+```
+
+```
+// Ready for routing
+$httpMethod = 'GET';
+$uri = new Uri('http://example.com/cloud-heavy/example/action/?a=foo&b=bar');
+
+$invoker = $router->route($uri, $httpMethod);
+
+// Invoke controller Root\Space\CloudHeavy\Controllers\ExampleController::getAction('foo', 'bar')
+// and obtain result
+$result = $invoker();
+```
+
+```
+// Ready for routing
+$httpMethod = 'GET';
+$uri = new Uri('http://example.com/example/action/?a=foo&b=bar');
+
+$invoker = $router->route($uri, $httpMethod);
+
+// Invoke controller Root\Space\Controllers\ExampleController::getAction('foo', 'bar')
+// and obtain result
+$result = $invoker();
+```
+
+Subpackages nesting level are not limited by router.
+
+If you have several namespaces, under which controller could be found (**multinamespaced routing**):
+
+```
+// In your bootstrap
+
+// Multiple namespaces can be used with every routing type
+// Basic routing here for sake of simplicity
+$namespace       = 'Controllers\\Space';
+$extraNamespaces = ['Rulers\\Area', 'Birds\\Sky'];
+$configuration   = \Traveler\Bootstrap\configure($namespace, $extraNamespaces);
+$router          = \Traveler\Bootstrap\bootstrap($configuration)->get('Traveler\\Router');
+
+// ...
+
+$httpMethod = 'GET';
+$uri = new Uri('http://example.com/foo/bar/?a=baz&b=qux');
+
+// Get Controller invoker
+$invoker = $router->route($uri, $httpMethod);
+
+// Invoke controller Controllers\Space\FooController::getBar('baz', 'qux') or (if absent)
+// Rulers\Area\FooController::getBar('baz', 'qux') or (if absent)
+// Birds\Sky\FooController::getBar('baz', 'qux')
+// and obtain result
+$result = $invoker();
+```
+
+## Modification
+
+For tweaking router assembling with DI container look at `bootstrap/bootstrap.php` - take one of `configure`, `configureComposite`, or `configureHierarchical` and modify it for your needs:
+
+ - Change wired realizations - for some interfaces there are more than one, and you can provide your own
+ - Change/add constructor parameters
